@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório de Inadimplência</title>
+    <link rel="stylesheet" href="../static/bootstrap.min.css">
+</head>
+<body>
+    <div class="container">
+        <img src="../static/logo_altis.png" alt="Logo" class="logo">
+        <h1>Relatório de Inadimplência</h1>
+        <form action="{{ url_for('gerar_pdf_route') }}" method="post" enctype="multipart/form-data" class="form-upload">
+            <!-- input escondido -->
+            <input type="file" name="arquivo_excel" id="arquivo_excel" accept=".xlsx,.xls" required style="display:none;">
+            
+            <!-- botão customizado para selecionar arquivo -->
+            <button type="button" class="button-upload" onclick="document.getElementById('arquivo_excel').click();">
+                Selecionar Excel
+            </button>
+
+            <!-- botão de envio -->
+            <button type="submit" class="button-upload">
+                Gerar Relatório
+            </button>
+
+
+        </form>
+
+        {% if resumo %}
+        <table class="table-resumo">
+            <tr>
+                <th>Descrição</th>
+                <th>Valor</th>
+            </tr>
+            <tr class="normal">
+                <td>Total de Clientes</td>
+                <td>{{ "{:,}".format(resumo['total_clientes']) | replace(",", ".") }}</td>
+            </tr>
+            <tr class="inadimplente">
+                <td>Clientes Inadimplentes</td>
+                <td>{{ "{:,}".format(resumo['total_inad']) | replace(",", ".") }}</td>
+            </tr>
+            <tr class="inadimplente">
+                <td>Valor Total Atrasado</td>
+                <td>R$ {{ "{:,.2f}".format(resumo['valor_total_atrasado']) | replace(",", "X") | replace(".", ",") | replace("X", ".") }}</td>
+            </tr>
+        </table>
+        {% endif %}
+
+        {% if pdf_path %}
+        <div style="margin-top: 20px;">
+            <a href="{{ url_for('static', filename=pdf_path) }}" target="_blank" class="button-upload">
+                Baixar Relatório
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+    document.getElementById('arquivo_excel').addEventListener('change', function(){
+        const nome = this.files[0] ? this.files[0].name : 'Nenhum arquivo selecionado';
+        document.getElementById('nome_arquivo').textContent = nome;
+    });
+    </script>
+</body>
+</html>

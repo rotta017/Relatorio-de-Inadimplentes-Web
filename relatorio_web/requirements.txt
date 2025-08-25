@@ -1,0 +1,5 @@
+Flask
+pandas
+fpdf2
+matplotlib
+openpyxl
